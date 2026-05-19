@@ -1,0 +1,4 @@
+# test_bad2_format.txt — НЕКОРРЕКТНЫЙ: плохой формат
+1.0     abc
+2.0     4.0
+hello   world

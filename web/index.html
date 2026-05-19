@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Интерполяция функции</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: #111827;
+  color: #f3f4f6;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+header {
+  padding: 12px 20px;
+  background: #1f2937;
+  border-bottom: 1px solid #374151;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+header h1 { font-size: 1rem; font-weight: 600; }
+.tag {
+  font-size: 0.7rem; padding: 2px 7px;
+  border-radius: 3px; font-weight: 600;
+  background: #3b82f6; color: #fff;
+}
+.tag.g { background: #059669; }
+
+.layout {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* ── Sidebar ── */
+.sidebar {
+  background: #1f2937;
+  border-right: 1px solid #374151;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.sidebar-title {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: #6b7280;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #374151;
+}
+
+.tabs { display: flex; gap: 3px; }
+.tab {
+  flex: 1; padding: 5px 4px;
+  background: #111827; border: 1px solid #374151;
+  color: #9ca3af; border-radius: 4px;
+  cursor: pointer; font-size: 0.75rem;
+  font-family: inherit;
+}
+.tab.active {
+  background: #3b82f6; color: #fff;
+  border-color: #3b82f6; font-weight: 600;
+}
+
+.pane { display: none; flex-direction: column; gap: 6px; }
+.pane.active { display: flex; }
+
+label {
+  font-size: 0.72rem; color: #9ca3af;
+  display: block; margin-top: 6px; margin-bottom: 2px;
+}
+textarea, input, select {
+  width: 100%;
+  background: #111827;
+  border: 1px solid #374151;
+  color: #f3f4f6;
+  padding: 5px 8px;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  font-family: monospace;
+}
+textarea { height: 50px; resize: none; }
+input:focus, textarea:focus, select:focus {
+  outline: none; border-color: #3b82f6;
+}
+
+.btn {
+  width: 100%; padding: 7px; margin-top: 4px;
+  background: #3b82f6; color: #fff; border: none;
+  border-radius: 4px; cursor: pointer;
+  font-size: 0.8rem; font-weight: 600;
+  font-family: inherit;
+}
+.btn:hover { background: #2563eb; }
+.btn.green { background: #059669; }
+.btn.green:hover { background: #047857; }
+
+.file-btn {
+  display: block; width: 100%; padding: 7px; margin-top: 4px;
+  background: #374151; color: #f3f4f6; border: 1px solid #4b5563;
+  border-radius: 4px; cursor: pointer; text-align: center;
+  font-size: 0.8rem; font-family: inherit;
+}
+.file-btn:hover { background: #4b5563; }
+input[type="file"] { display: none; }
+
+.hint {
+  font-size: 0.7rem; color: #6b7280;
+  line-height: 1.5;
+  background: #111827;
+  border: 1px solid #374151;
+  border-radius: 4px;
+  padding: 7px;
+  margin-top: 4px;
+}
+
+.method-info {
+  font-size: 0.7rem; color: #6b7280; line-height: 1.6;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid #374151;
+}
+
+/* ── Main area ── */
+.main-area { display: flex; flex-direction: column; overflow: hidden; }
+
+.plot-wrap {
+  flex-shrink: 0;
+  background: #1f2937;
+  border-bottom: 1px solid #374151;
+  padding: 8px;
+}
+canvas {
+  width: 100%; height: 220px;
+  display: block;
+  border-radius: 4px;
+}
+
+.output {
+  flex: 1; overflow-y: auto;
+  padding: 14px;
+  font-size: 0.8rem;
+}
+
+/* Стили для вывода из Haxe */
+.output h3 {
+  font-size: 0.8rem; font-weight: 600;
+  color: #9ca3af; text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin: 12px 0 5px;
+}
+.output h3:first-child { margin-top: 0; }
+
+.diff-table {
+  background: #1f2937;
+  border: 1px solid #374151;
+  border-radius: 4px;
+  padding: 8px 10px;
+  font-size: 0.72rem;
+  font-family: 'Courier New', monospace;
+  overflow-x: auto;
+  white-space: pre;
+  line-height: 1.5;
+  margin-bottom: 8px;
+}
+
+.res-table {
+  width: 100%; border-collapse: collapse;
+  font-size: 0.8rem; margin-bottom: 8px;
+}
+.res-table th {
+  background: #1f2937; color: #9ca3af;
+  padding: 5px 10px; text-align: left;
+  border: 1px solid #374151; font-weight: 500;
+}
+.res-table td {
+  padding: 5px 10px; border: 1px solid #374151;
+  font-family: monospace;
+}
+.res-table .val { color: #60a5fa; font-weight: 500; }
+.res-table .exact-row td { color: #34d399; }
+.res-table tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
+
+.note {
+  font-size: 0.72rem; color: #9ca3af;
+  margin: 6px 0; line-height: 1.5;
+}
+
+details {
+  background: #1f2937;
+  border: 1px solid #374151;
+  border-radius: 4px;
+  margin-bottom: 6px;
+}
+summary {
+  padding: 6px 10px;
+  cursor: pointer;
+  font-size: 0.75rem;
+  color: #9ca3af;
+  user-select: none;
+}
+summary:hover { color: #f3f4f6; }
+
+.detail {
+  padding: 8px 12px;
+  font-size: 0.72rem;
+  font-family: 'Courier New', monospace;
+  line-height: 1.6;
+  white-space: pre;
+  border-top: 1px solid #374151;
+  overflow-x: auto;
+  color: #d1d5db;
+}
+
+.error-box {
+  background: rgba(239,68,68,0.1);
+  border: 1px solid #ef4444;
+  border-radius: 4px;
+  padding: 10px;
+  color: #f87171;
+  font-size: 0.8rem;
+}
+
+.welcome {
+  color: #6b7280; text-align: center;
+  padding: 30px 20px;
+}
+.welcome h2 { color: #9ca3af; margin-bottom: 8px; font-size: 1rem; }
+.welcome p { font-size: 0.8rem; line-height: 1.6; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Интерполяция функции</h1>
+  
+</header>
+
+<div class="layout">
+
+  <aside class="sidebar">
+    <div class="sidebar-title">Источник данных</div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="swTab('m',this)">Ручной</button>
+      <button class="tab"        onclick="swTab('f',this)">Файл</button>
+      <button class="tab"        onclick="swTab('g',this)">Функция</button>
+    </div>
+
+    <!-- Ручной ввод -->
+    <div id="tp-m" class="pane active">
+      <label>x (через запятую)</label>
+      <textarea id="xInput">0.1, 0.2, 0.3, 0.4, 0.5</textarea>
+      <label>y (через запятую)</label>
+      <textarea id="yInput">1.25, 2.38, 3.79, 5.44, 7.14</textarea>
+      <label>Точка x*</label>
+      <input id="xTestInput" type="text" value="0.35">
+      <button class="btn" id="btnManual">Вычислить</button>
+    </div>
+
+    <!-- Файл -->
+    <div id="tp-f" class="pane">
+      <label>Файл с данными (x y, по строкам)</label>
+      <label class="file-btn" for="fileInput">Выбрать файл...</label>
+      <input type="file" id="fileInput" accept=".txt,.csv">
+      <label>Точка x*</label>
+      <input id="xTestInput2" type="text" placeholder="середина интервала">
+      <div class="hint">
+        Формат: каждая строка — "x y".<br>
+        Разделители: пробел, запятая, точка с запятой.<br>
+        Строки с # игнорируются.
+      </div>
+    </div>
+
+    <!-- Генерация -->
+    <div id="tp-g" class="pane">
+      <label>Функция</label>
+      <select id="funcSelect">
+        <option>sin(x)</option>
+        <option>cos(x)</option>
+        <option>exp(x)</option>
+        <option>x²</option>
+      </select>
+      <label>Левый конец a</label>
+      <input id="genA" type="number" value="0" step="0.1">
+      <label>Правый конец b</label>
+      <input id="genB" type="number" value="3.14159" step="0.1">
+      <label>Количество точек n</label>
+      <input id="genN" type="number" value="7" min="2" max="15">
+      <label>Точка x*</label>
+      <input id="xTestInput" type="text" placeholder="середина">
+      <button class="btn green" id="btnGenerate">Сгенерировать</button>
+    </div>
+
+  </aside>
+
+  <div class="main-area">
+    <div class="plot-wrap">
+      <canvas id="plotCanvas" width="900" height="220"
+              aria-label="График интерполяции"></canvas>
+    </div>
+    <div class="output" id="output">
+      <div class="welcome">
+        <h2>Интерполяция функции</h2>
+        <p>Выберите способ ввода данных и нажмите «Вычислить».<br>
+           Или дождитесь загрузки — отобразится пример по умолчанию.</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+
+<script>
+function swTab(id, btn) {
+  ['m','f','g'].forEach(k => {
+    document.getElementById('tp-'+k).classList.toggle('active', k === id);
+  });
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+</script>
+
+
+<script src="interpolation.js"></script>
+
+</body>
+</html>

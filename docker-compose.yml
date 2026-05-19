@@ -1,0 +1,26 @@
+version: '3.8'
+
+services:
+
+  # Консольная C++ версия
+  interpolation-cpp:
+    build: .
+    container_name: interpolation_cpp
+    command: ./bin/cpp/Main
+
+  # Node.js версия (тот же алгоритм, JS target)
+  interpolation-node:
+    build: .
+    container_name: interpolation_node
+    command: node web/interpolation_node.js
+
+  # Nginx для браузерной версии (MainWeb + Canvas)
+  web:
+    image: nginx:alpine
+    container_name: interpolation_web
+    ports:
+      - "8080:80"
+    volumes:
+      - ./web:/usr/share/nginx/html:ro
+    depends_on:
+      - interpolation-cpp

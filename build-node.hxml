@@ -1,0 +1,8 @@
+# build-node.hxml
+# Сборка консольной версии для Node.js
+# Запуск: haxe build-node.hxml
+# Результат: web/interpolation_node.js
+
+-cp src
+-main MainNode
+-js web/interpolation_node.js

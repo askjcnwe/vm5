@@ -1,0 +1,9 @@
+# build-js.hxml
+# Сборка браузерной версии (НЕ для Node.js — использует window/document)
+# Запуск: haxe build-js.hxml
+# Результат: web/interpolation.js
+
+-cp src
+-main MainWeb
+-js web/interpolation.js
+    

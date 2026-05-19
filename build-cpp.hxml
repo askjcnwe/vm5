@@ -1,0 +1,9 @@
+# build-cpp.hxml
+# Сборка консольной версии в C++
+# Запуск: haxe build-cpp.hxml
+# Результат: bin/cpp/Main
+# Требует: haxelib install hxcpp
+
+-cp src
+-main Main
+-cpp bin/cpp
